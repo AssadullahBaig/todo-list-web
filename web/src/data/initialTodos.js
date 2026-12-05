@@ -9,6 +9,7 @@ const initialTodos = [
     priority: "High",
     completed: false,
     subtasks: [],
+    comments: [],
   },
   {
     id: 2,
@@ -20,6 +21,7 @@ const initialTodos = [
     priority: "Medium",
     completed: false,
     subtasks: [],
+    comments: [],
   },
   {
     id: 3,
@@ -31,6 +33,7 @@ const initialTodos = [
     priority: "Low",
     completed: true,
     subtasks: [],
+    comments: [],
   },
 ];
 

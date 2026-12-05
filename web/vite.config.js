@@ -5,4 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: "/todo-list-web/",
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/test/setupTests.js",
+  },
 });

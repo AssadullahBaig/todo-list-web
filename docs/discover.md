@@ -13,7 +13,7 @@ that we may add to TaskFlow in future versions.
 - [x] Add better empty states
 - [x] Add better hover and focus states
 - [ ] Improve responsive/mobile layout
-- [ ] Research a better task creation screen
+- [x] Research a better task creation screen
 - [x] Task completion animation
 - [ ] Make the ui responsive
 
@@ -28,11 +28,11 @@ that we may add to TaskFlow in future versions.
 - [x] Priority filtering
 - [x] Task lists
 - [x] Inbox
-- [ ] Custom task ordering
+- [x] Custom task ordering
 - [x] Custom labels
 - [x] Subtasks
 - [x] Labels
-- [ ] Comments
+- [x] Comments
 - [x] Task notes/details
 - [x] Pin/favorite tasks
 - [x] Recurring tasks
@@ -57,7 +57,7 @@ Possible lists:
 ## Productivity
 
 - [x] Daily task view
-- [ ] Weekly task view
+- [x] Weekly task view
 - [x] Overdue task section
 - [x] Upcoming tasks
 - [x] Task statistics

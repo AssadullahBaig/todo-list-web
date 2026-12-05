@@ -7,6 +7,7 @@ import TodoList from "../../components/todo/TodoList";
 import DashboardView from "../../components/dashboard/DashboardView";
 
 import initialTodos from "../../data/initialTodos";
+import { calculateCompletionPercentage } from "../../utils/todoHelpers";
 
 const DEFAULT_LISTS = ["Inbox", "Work", "Study", "Personal"];
 
@@ -38,6 +39,7 @@ function loadTodos() {
       notes: todo.notes || "",
       list: todo.list || "Inbox",
       subtasks: todo.subtasks || [],
+      comments: todo.comments || [],
     }));
   }
 
@@ -56,6 +58,7 @@ function TodoPage() {
     label: "",
     recurrence: "none",
     subtasks: [],
+    comments: [],
   };
 
   function getResolvedDueDate(dueDate, dueTime) {
@@ -172,9 +175,9 @@ function TodoPage() {
       previousTodos.map((todo) =>
         todo.id === id
           ? {
-              ...todo,
-              pinned: !todo.pinned,
-            }
+            ...todo,
+            pinned: !todo.pinned,
+          }
           : todo,
       ),
     );
@@ -204,7 +207,7 @@ function TodoPage() {
 
     const allListNames = ["All", ...DEFAULT_LISTS, ...customLists];
     const isDuplicate = allListNames.some(
-      (existing) => existing.toLowerCase() === trimmed.toLowerCase()
+      (existing) => existing.toLowerCase() === trimmed.toLowerCase(),
     );
 
     if (isDuplicate) {
@@ -217,7 +220,7 @@ function TodoPage() {
 
   function handleDeleteCustomList(nameToDelete) {
     setCustomLists((previous) =>
-      previous.filter((name) => name !== nameToDelete)
+      previous.filter((name) => name !== nameToDelete),
     );
 
     if (listFilter === nameToDelete) {
@@ -226,8 +229,8 @@ function TodoPage() {
 
     setTodos((previousTodos) =>
       previousTodos.map((todo) =>
-        todo.list === nameToDelete ? { ...todo, list: "Inbox" } : todo
-      )
+        todo.list === nameToDelete ? { ...todo, list: "Inbox" } : todo,
+      ),
     );
   }
 
@@ -303,9 +306,9 @@ function TodoPage() {
       previousTodos.map((todo) =>
         selectedTodoIds.includes(todo.id)
           ? {
-              ...todo,
-              pinned: true,
-            }
+            ...todo,
+            pinned: true,
+          }
           : todo,
       ),
     );
@@ -342,9 +345,9 @@ function TodoPage() {
       subtasks: previousTodo.subtasks.map((subtask) =>
         subtask.id === id
           ? {
-              ...subtask,
-              title: value,
-            }
+            ...subtask,
+            title: value,
+          }
           : subtask,
       ),
     }));
@@ -383,12 +386,12 @@ function TodoPage() {
         previousTodos.map((todo) =>
           todo.id === editingTodoId
             ? {
-                ...todo,
-                ...newTodo,
-                dueDate: resolvedDueDate,
-                notes: cleanNotes,
-                subtasks: cleanSubtasks,
-              }
+              ...todo,
+              ...newTodo,
+              dueDate: resolvedDueDate,
+              notes: cleanNotes,
+              subtasks: cleanSubtasks,
+            }
             : todo,
         ),
       );
@@ -531,19 +534,87 @@ function TodoPage() {
       previousTodos.map((todo) =>
         todo.id === todoId
           ? {
-              ...todo,
-              subtasks: (todo.subtasks || []).map((subtask) =>
-                subtask.id === subtaskId
-                  ? {
-                      ...subtask,
-                      completed: !subtask.completed,
-                    }
-                  : subtask,
-              ),
-            }
+            ...todo,
+            subtasks: (todo.subtasks || []).map((subtask) =>
+              subtask.id === subtaskId
+                ? {
+                  ...subtask,
+                  completed: !subtask.completed,
+                }
+                : subtask,
+            ),
+          }
           : todo,
       ),
     );
+  }
+
+  function handleAddComment(todoId, text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    const newComment = {
+      id: Date.now(),
+      text: trimmed,
+      createdAt: new Date().toISOString(),
+    };
+
+    setTodos((previousTodos) =>
+      previousTodos.map((todo) =>
+        todo.id === todoId
+          ? {
+            ...todo,
+            comments: [...(todo.comments || []), newComment],
+          }
+          : todo,
+      ),
+    );
+  }
+
+  function handleDeleteComment(todoId, commentId) {
+    setTodos((previousTodos) =>
+      previousTodos.map((todo) =>
+        todo.id === todoId
+          ? {
+            ...todo,
+            comments: (todo.comments || []).filter((c) => c.id !== commentId),
+          }
+          : todo,
+      ),
+    );
+  }
+
+  function handleReorderTodo(sourceId, targetId) {
+    if (sourceId === targetId) return;
+
+    setTodos((previousTodos) => {
+      const sourceIndex = previousTodos.findIndex((t) => t.id === sourceId);
+      const targetIndex = previousTodos.findIndex((t) => t.id === targetId);
+
+      if (sourceIndex === -1 || targetIndex === -1) return previousTodos;
+
+      const updated = [...previousTodos];
+      const [movedItem] = updated.splice(sourceIndex, 1);
+      updated.splice(targetIndex, 0, movedItem);
+      return updated;
+    });
+
+    if (sortBy !== "custom") {
+      setSortBy("custom");
+    }
+  }
+
+  function handleMoveTodo(todoId, direction, currentList) {
+    if (!currentList || !currentList.length) return;
+    const currentIndex = currentList.findIndex((t) => t.id === todoId);
+    if (currentIndex === -1) return;
+
+    const targetIndex =
+      direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= currentList.length) return;
+
+    const targetTodo = currentList[targetIndex];
+    handleReorderTodo(todoId, targetTodo.id);
   }
 
   function handleEditTodo(todo) {
@@ -637,8 +708,10 @@ function TodoPage() {
 
   const completedTasks = todos.filter((todo) => todo.completed).length;
 
-  const completionPercentage =
-    totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+  const completionPercentage = calculateCompletionPercentage(
+    completedTasks,
+    totalTasks,
+  );
 
   const taskCountsByList = todos.reduce((acc, todo) => {
     const listName = todo.list || "Inbox";
@@ -655,8 +728,24 @@ function TodoPage() {
     String(today.getDate()).padStart(2, "0"),
   ].join("-");
 
+  const next7Days = new Date(today);
+  next7Days.setDate(today.getDate() + 7);
+  const endOfWeekDate = [
+    next7Days.getFullYear(),
+    String(next7Days.getMonth() + 1).padStart(2, "0"),
+    String(next7Days.getDate()).padStart(2, "0"),
+  ].join("-");
+
   const todayCount = todos.filter(
-    (t) => !t.completed && t.dueDate === todayDate
+    (t) => !t.completed && t.dueDate === todayDate,
+  ).length;
+
+  const thisWeekCount = todos.filter(
+    (t) =>
+      !t.completed &&
+      Boolean(t.dueDate) &&
+      t.dueDate >= todayDate &&
+      t.dueDate <= endOfWeekDate,
   ).length;
 
   const filteredTodos = todos.filter((todo) => {
@@ -682,9 +771,13 @@ function TodoPage() {
     const matchesTaskView =
       taskView === "today"
         ? todo.dueDate === todayDate
-        : taskView === "upcoming"
-          ? Boolean(todo.dueDate) && todo.dueDate > todayDate
-          : true;
+        : taskView === "this-week"
+          ? Boolean(todo.dueDate) &&
+          todo.dueDate >= todayDate &&
+          todo.dueDate <= endOfWeekDate
+          : taskView === "upcoming"
+            ? Boolean(todo.dueDate) && todo.dueDate > todayDate
+            : true;
 
     if (filter === "Active") {
       return (
@@ -715,6 +808,10 @@ function TodoPage() {
 
     if (aPinned !== bPinned) {
       return aPinned ? -1 : 1;
+    }
+
+    if (sortBy === "custom") {
+      return todos.indexOf(a) - todos.indexOf(b);
     }
 
     if (sortBy === "newest") {
@@ -823,6 +920,7 @@ function TodoPage() {
             onQuickAddTask={handleQuickAddTask}
             listFilter={listFilter}
             todayCount={todayCount}
+            thisWeekCount={thisWeekCount}
           />
 
           {isFormVisible && (
@@ -857,6 +955,10 @@ function TodoPage() {
             selectedTodoIds={selectedTodoIds}
             onToggleSelection={handleToggleTodoSelection}
             onToggleSubtask={handleToggleSubtask}
+            onAddComment={handleAddComment}
+            onDeleteComment={handleDeleteComment}
+            onReorder={handleReorderTodo}
+            onMoveTodo={handleMoveTodo}
           />
         </>
       )}

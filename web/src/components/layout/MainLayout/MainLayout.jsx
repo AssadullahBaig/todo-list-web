@@ -46,14 +46,14 @@ function MainLayout({
           />
 
           <main className="flex-1 bg-[#09090b]">
-            <div className="mx-auto w-full max-w-[960px] px-6 py-10 lg:px-8">
+            <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
               {children}
             </div>
           </main>
 
           {/* Stitch Footer */}
           <footer className="border-t border-[#27272a] bg-[#09090b] py-6 px-8 text-xs text-zinc-500">
-            <div className="mx-auto flex max-w-[960px] flex-col items-center justify-between gap-4 sm:flex-row">
+            <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 sm:flex-row">
               <div className="flex items-center gap-3">
                 <span className="font-bold text-white">TaskFlow</span>
                 <span>© 2024 TaskFlow SaaS.</span>

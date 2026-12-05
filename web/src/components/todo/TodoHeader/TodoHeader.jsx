@@ -38,6 +38,7 @@ function TodoHeader({
   onQuickAddTask,
   listFilter = "All",
   todayCount = 0,
+  thisWeekCount = 0,
 }) {
   const [quickTitle, setQuickTitle] = useState("");
 
@@ -290,6 +291,25 @@ function TodoHeader({
 
           <button
             type="button"
+            onClick={() =>
+              onTaskViewChange(taskView === "this-week" ? "all" : "this-week")
+            }
+            className={`flex items-center gap-2 whitespace-nowrap px-1 pb-2.5 text-sm font-medium transition-colors ${
+              taskView === "this-week"
+                ? "border-b-2 border-white font-semibold text-white"
+                : "text-zinc-400 hover:text-white"
+            }`}
+          >
+            <span>This Week</span>
+            {thisWeekCount > 0 && (
+              <span className="rounded-full bg-[#18181b] px-1.5 py-0.2 text-[10px] text-zinc-400">
+                {thisWeekCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => onTaskViewChange(taskView === "upcoming" ? "all" : "upcoming")}
             className={`flex items-center gap-2 whitespace-nowrap px-1 pb-2.5 text-sm font-medium transition-colors ${
               taskView === "upcoming"
@@ -322,6 +342,7 @@ function TodoHeader({
             onChange={(e) => onSortChange(e.target.value)}
             className="rounded-lg border border-[#27272a] bg-[#18181b] px-2.5 py-1.5 text-xs text-zinc-300 outline-none transition-colors hover:bg-[#201f22] cursor-pointer"
           >
+            <option value="custom">Custom Order</option>
             <option value="newest">Newest</option>
             <option value="oldest">Oldest</option>
             <option value="dueDate">Due Date</option>

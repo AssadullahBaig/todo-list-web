@@ -19,6 +19,10 @@ function TodoList({
   selectedTodoIds,
   onToggleSelection,
   onToggleSubtask,
+  onAddComment,
+  onDeleteComment,
+  onReorder,
+  onMoveTodo,
 }) {
   const hasNoVisibleTasks = todos.length === 0 && overdueTodos.length === 0;
 
@@ -48,6 +52,9 @@ function TodoList({
     } else if (taskView === "today") {
       title = "No Tasks Due Today";
       message = "You have no tasks due today.";
+    } else if (taskView === "this-week") {
+      title = "No Tasks Due This Week";
+      message = "You have no tasks due within the next 7 days.";
     } else if (taskView === "upcoming") {
       title = "No Upcoming Tasks";
       message = "You have no future tasks scheduled.";
@@ -99,7 +106,7 @@ function TodoList({
           </div>
 
           <div className="space-y-2.5">
-            {overdueTodos.map((todo) => (
+            {overdueTodos.map((todo, index) => (
               <TodoCard
                 key={todo.id}
                 todo={todo}
@@ -111,6 +118,13 @@ function TodoList({
                 isSelected={selectedTodoIds.includes(todo.id)}
                 onToggleSelection={onToggleSelection}
                 onToggleSubtask={onToggleSubtask}
+                onAddComment={onAddComment}
+                onDeleteComment={onDeleteComment}
+                onReorder={onReorder}
+                onMoveUp={() => onMoveTodo && onMoveTodo(todo.id, "up", overdueTodos)}
+                onMoveDown={() => onMoveTodo && onMoveTodo(todo.id, "down", overdueTodos)}
+                isFirst={index === 0}
+                isLast={index === overdueTodos.length - 1}
               />
             ))}
           </div>
@@ -136,7 +150,7 @@ function TodoList({
           )}
 
           <div className="space-y-2.5">
-            {todos.map((todo) => (
+            {todos.map((todo, index) => (
               <TodoCard
                 key={todo.id}
                 todo={todo}
@@ -148,6 +162,13 @@ function TodoList({
                 isSelected={selectedTodoIds.includes(todo.id)}
                 onToggleSelection={onToggleSelection}
                 onToggleSubtask={onToggleSubtask}
+                onAddComment={onAddComment}
+                onDeleteComment={onDeleteComment}
+                onReorder={onReorder}
+                onMoveUp={() => onMoveTodo && onMoveTodo(todo.id, "up", todos)}
+                onMoveDown={() => onMoveTodo && onMoveTodo(todo.id, "down", todos)}
+                isFirst={index === 0}
+                isLast={index === todos.length - 1}
               />
             ))}
           </div>
